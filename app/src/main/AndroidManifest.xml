@@ -10,11 +10,13 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:name=".KotobaApplication"
         android:theme="@style/Theme.Kotoba">
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
+            android:launchMode="singleTask"
             android:theme="@style/Theme.Kotoba">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
