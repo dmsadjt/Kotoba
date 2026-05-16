@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import com.dmsadjt.kotoba.data.DictionaryDao
 import com.dmsadjt.kotoba.data.Memo
 import com.dmsadjt.kotoba.data.MemoDao
+import com.dmsadjt.kotoba.ui.screen.MemoListScreen
 import com.dmsadjt.kotoba.ui.theme.KotobaTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -44,10 +45,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             KotobaTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    MemoListScreen(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
