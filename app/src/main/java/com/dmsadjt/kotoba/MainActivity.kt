@@ -2,92 +2,65 @@ package com.dmsadjt.kotoba
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.lifecycleScope
-import com.dmsadjt.kotoba.data.DictionaryDao
-import com.dmsadjt.kotoba.data.Memo
-import com.dmsadjt.kotoba.data.MemoDao
 import com.dmsadjt.kotoba.ui.screen.MemoListScreen
+import com.dmsadjt.kotoba.ui.screen.MemoShareScreen
 import com.dmsadjt.kotoba.ui.theme.KotobaTheme
+import com.dmsadjt.kotoba.ui.viewmodel.MainViewModel
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    @Inject
-    lateinit var dictionaryDao: DictionaryDao
-
-    @Inject
-    lateinit var memoDao: MemoDao
+    private val mainViewModel : MainViewModel by viewModels()
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleIntent(intent)
+        if (intent.action == Intent.ACTION_SEND) {
+            getSharedWord()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        handleIntent(intent)
+
+        if (intent.action == Intent.ACTION_SEND) {
+            getSharedWord()
+        }
 
         setContent {
             KotobaTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    MemoListScreen(modifier = Modifier.padding(innerPadding))
-                }
-            }
-        }
-    }
-
-    private fun handleIntent(intent: Intent) {
-        if (intent.action == Intent.ACTION_SEND) {
-            lifecycleScope.launch {
-                val sharedWord = intent.getStringExtra(Intent.EXTRA_TEXT)
-
-                if (sharedWord != null ) {
-                    val entry = dictionaryDao.lookup(sharedWord)
-                    if (entry != null) {
-                        val memo = Memo(
-                            word = entry.word,
-                            reading = entry.reading,
-                            meaning = entry.meaning
+                    val sharedWord = mainViewModel.sharedWord
+                    if (sharedWord != null) {
+                        MemoShareScreen(
+                            word = sharedWord,
+                            modifier = Modifier.padding(innerPadding),
+                            onDismiss = {
+                                mainViewModel.clearSharedWord()
+                                finish()
+                            }
                         )
-                        memoDao.insert(memo)
-                        Log.d("Kotoba", "Saved: $memo")
                     } else {
-                        Log.d("Kotoba", "Word not found: $sharedWord")
+                        MemoListScreen(modifier = Modifier.padding(innerPadding))
                     }
                 }
             }
         }
-
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    KotobaTheme {
-        Greeting("Android")
+    private fun getSharedWord() {
+        val word = intent.getStringExtra(Intent.EXTRA_TEXT)
+        if (word != null) {
+            mainViewModel.updateSharedWord(word)
+        }
     }
 }

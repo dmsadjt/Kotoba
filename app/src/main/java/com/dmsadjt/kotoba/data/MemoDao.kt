@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface MemoDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insert(memo: Memo)
+    suspend fun insert(memo: Memo) : Long
 
     @Query("SELECT * FROM memos ORDER BY savedAt DESC")
     fun getAll(): Flow<List<Memo>>

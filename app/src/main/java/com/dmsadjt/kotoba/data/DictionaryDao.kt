@@ -6,5 +6,5 @@ import androidx.room.Query
 @Dao
 interface DictionaryDao {
     @Query("SELECT * FROM dictionary WHERE word = :word LIMIT 1")
-    suspend fun lookup(word: String): DictionaryEntry
+    suspend fun lookup(word: String): DictionaryEntry?
 }
